@@ -1,0 +1,15 @@
+E:/aetherion_os/build/CMakeFiles/kernel.dir
+E:/aetherion_os/build/CMakeFiles/aetherion.elf.dir
+E:/aetherion_os/build/CMakeFiles/kernel_bin.dir
+E:/aetherion_os/build/CMakeFiles/kernel_sectors.dir
+E:/aetherion_os/build/CMakeFiles/stage1_bin.dir
+E:/aetherion_os/build/CMakeFiles/stage2_bin.dir
+E:/aetherion_os/build/CMakeFiles/disk_image.dir
+E:/aetherion_os/build/CMakeFiles/aetherion_all.dir
+E:/aetherion_os/build/CMakeFiles/clean_all.dir
+E:/aetherion_os/build/CMakeFiles/edit_cache.dir
+E:/aetherion_os/build/CMakeFiles/rebuild_cache.dir
+E:/aetherion_os/build/CMakeFiles/list_install_components.dir
+E:/aetherion_os/build/CMakeFiles/install.dir
+E:/aetherion_os/build/CMakeFiles/install/local.dir
+E:/aetherion_os/build/CMakeFiles/install/strip.dir

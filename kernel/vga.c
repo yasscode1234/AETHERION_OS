@@ -2,6 +2,7 @@
 #include <string.h>
 #include <stdlib.h>
 #include <stdarg.h>
+#include <stdio.h>
 
 /* ---- Ecran VGA texte 80x25 ---- */
 #define VGA_WIDTH   80

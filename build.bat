@@ -21,19 +21,12 @@ if errorlevel 1 (
     echo [ERROR] NASM is not on PATH.
     exit /b 1
 )
-where mingw32-make >nul 2>&1
-if errorlevel 1 (
-    echo [ERROR] mingw32-make is not on PATH.
-    exit /b 1
-)
 
 if not exist build mkdir build
+echo [INFO] Configuring build with CMake...
+cmake -S . -B build 2>&1 | findstr "Error" && exit /b 1
 echo [INFO] Building Aetherion kernel and BIOS disk image...
-mingw32-make build
-if errorlevel 1 (
-    echo [ERROR] Build failed.
-    exit /b 1
-)
+cmake --build build --target disk_image 2>&1 | findstr "Error" && exit /b 1
 
 if not exist "build\aetherion.elf" (
     echo [ERROR] Build reported success but build\aetherion.elf is missing.

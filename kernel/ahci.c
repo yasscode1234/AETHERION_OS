@@ -3,6 +3,7 @@
 #include "vga.h"
 #include "string.h"
 #include "stdlib.h"
+#include <stdio.h>
 
 /* ---- PCI Configuration ---- */
 #define PCI_CONFIG_ADDRESS  0xCF8

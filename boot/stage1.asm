@@ -6,8 +6,8 @@ BITS 16
 ORG 0x7C00
 
 ; Configuration
-STAGE2_LBA_START  equ 2        ; LBA où commence Stage 2 (après MBR + Stage 1)
-STAGE2_SECTORS    equ 16       ; Nombre de secteurs pour Stage 2 (8 Ko)
+STAGE2_LBA_START  equ 1        ; LBA où commence Stage 2 (après Stage 1 à LBA 0)
+STAGE2_SECTORS    equ 32       ; Nombre de secteurs pour Stage 2 (16 Ko)
 STAGE2_SEG        equ 0x1000   ; Segment de chargement Stage 2 (0x10000)
 STAGE2_OFF        equ 0x0000   ; Offset de chargement Stage 2
 
@@ -25,13 +25,20 @@ DBG_ERR_DISK      equ 'E'      ; Erreur disque
 DBG_ERR_LBA       equ 'L'      ; LBA non supporté
 DBG_ERR_A20       equ 'A'      ; A20 failed (rare)
 
+; Debug intermédiaires pour localiser le crash entre 6 et 9
+DBG_X             equ 'X'      ; Après jmp .stage2_loaded
+DBG_Y             equ 'Y'      ; Après push ds / xor ax,ax / mov ds,ax
+DBG_Z             equ 'Z'      ; Après mov byte [0x7BFF], dl
+DBG_T             equ 'T'      ; Après pop ds
+DBG_POST_JMP      equ '?'      ; Après far jump (ne devrait jamais s'afficher)
+
 start:
     cli
     xor ax, ax
     mov ds, ax
     mov es, ax
     mov ss, ax
-    mov sp, 0x7C00
+    mov sp, 0x9000        ; Stack at 0x9000 (safe, above boot sector)
 
     ; Sauvegarder le drive de boot (DL fourni par BIOS) AVANT d'utiliser la pile
     mov [boot_drive], dl
@@ -92,6 +99,7 @@ start:
     call dbg_put_hex
     call dbg_putc
     db DBG_ERR_DISK
+    ; IMPORTANT: DS déjà restauré par pop ds ci-dessus
     jmp .use_chs
 
 .lba_read_ok:
@@ -110,23 +118,45 @@ start:
     db DBG_CHS_DONE
 
 .stage2_loaded:
+    ; --- Debug X: entrée dans .stage2_loaded ---
+    call dbg_putc
+    db DBG_X
+    
     ; --- 4. Sauter vers Stage 2 ---
     ; Transmettre le numéro de drive de boot à Stage 2 via adresse fixe en mémoire basse (0x7BFF)
     ; IMPORTANT: écrire avec DS=0 pour que ce soit à l'adresse physique 0x7BFF
-    ; FAIT AVANT d'utiliser la pile pour éviter la corruption (SP=0x7C00)
+    ; FAIT AVANT d'utiliser la pile pour éviter la corruption (SP=0x9000)
     push ds
     xor ax, ax
     mov ds, ax
+    
+    ; --- Debug Y: DS=0 établi ---
+    call dbg_putc
+    db DBG_Y
+    
     mov byte [0x7BFF], dl
+    
+    ; --- Debug Z: écriture 0x7BFF faite ---
+    call dbg_putc
+    db DBG_Z
+    
     pop ds
+    
+    ; --- Debug T: DS restauré ---
+    call dbg_putc
+    db DBG_T
     
     ; Debug: saut vers Stage 2
     call dbg_putc
     db DBG_JMP_ST2
     
-    ; Far jump explicite vers Stage 2 (0x1000:0x0000 = 0x10000)
-    ; Syntaxe NASM explicite pour far jump
+    ; Far jump standard NASM vers Stage 2 (0x1000:0x0000 = 0x10000)
     jmp 0x1000:0x0000
+    
+    ; Si on arrive ici, le jump a échoué
+    call dbg_putc
+    db DBG_POST_JMP
+    hlt
 
 .disk_error:
     mov si, msg_disk
@@ -190,6 +220,7 @@ print:
 ; ============================================================
 ; Obtenir les paramètres du disque (INT 13h AH=08h)
 ; Met à jour heads et secs_trk pour read_chs_fallback
+; SANS debug verbose (pour garder la séquence propre)
 ; ============================================================
 get_drive_params:
     push ax
@@ -202,13 +233,6 @@ get_drive_params:
     mov dl, [boot_drive]
     int 0x13
     jc .use_defaults
-
-    ; CH = cylinders low 8 bits
-    ; CL bits 0-5 = sectors per track
-    ; CL bits 6-7 = cylinders high 2 bits
-    ; DH = max head number (heads = DH + 1)
-    ; DL = number of drives
-    ; ES:DI = pointer to drive parameter table (floppy only)
 
     ; Sectors per track = CL & 0x3F
     movzx ax, cl
@@ -242,12 +266,14 @@ get_drive_params:
 
 ; ============================================================
 ; Lecture CHS fallback avec géométrie détectée
+; Retourne: CF=1 si erreur, CF=0 si OK
+; SANS debug verbose
 ; ============================================================
 read_chs_fallback:
-    ; Convertir LBA 2 en CHS en utilisant la géométrie détectée
+    ; Convertir LBA 1 en CHS en utilisant la géométrie détectée
     ; LBA = (cylinder * heads + head) * sectors_per_track + (sector - 1)
-    ; Pour LBA 2: cylinder=0, head=0, sector=3 (avec 18 sectors/track, 2 heads)
-    mov ax, STAGE2_LBA_START    ; LBA 2
+    ; Pour LBA 1: cylinder=0, head=0, sector=2 (avec 18 sectors/track, 2 heads)
+    mov ax, STAGE2_LBA_START    ; LBA 1
     xor dx, dx
     div word [secs_trk]         ; AX = cylinder * heads + head, DX = sector - 1
     inc dx                      ; DX = sector
@@ -256,7 +282,7 @@ read_chs_fallback:
     xor dx, dx
     div word [heads]            ; AX = cylinder, DX = head
     mov dh, dl                  ; DH = head
-    mov ch, al                  ; CH = cylinder low (0 pour LBA 2)
+    mov ch, al                  ; CH = cylinder low (0 pour LBA 1)
     
     mov ah, 0x02
     mov al, STAGE2_SECTORS
@@ -265,6 +291,14 @@ read_chs_fallback:
     mov ax, STAGE2_SEG
     mov es, ax
     int 0x13
+    
+    jc .chs_error
+    
+    clc
+    ret
+    
+.chs_error:
+    stc
     ret
 
 ; ============================================================

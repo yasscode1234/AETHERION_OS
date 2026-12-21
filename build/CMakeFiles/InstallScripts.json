@@ -1,0 +1,7 @@
+{
+	"InstallScripts" : 
+	[
+		"E:/aetherion_os/build/cmake_install.cmake"
+	],
+	"Parallel" : false
+}

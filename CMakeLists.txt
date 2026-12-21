@@ -21,7 +21,7 @@ set(CMAKE_ASM_FLAGS "${CMAKE_ASM_FLAGS} -f elf64")
 set(CMAKE_EXE_LINKER_FLAGS "${CMAKE_EXE_LINKER_FLAGS} -Wl,--oformat=elf64-x86-64")
 
 # Linker flags - explicitly set to avoid CMake default flags that x86_64-elf-ld doesn't understand
-set(CMAKE_EXE_LINKER_FLAGS "-nostdlib -nostartfiles -nodefaultlibs -T ${CMAKE_SOURCE_DIR}/boot/link.ld")
+set(CMAKE_EXE_LINKER_FLAGS "-nostdlib -nostartfiles -nodefaultlibs -T ${CMAKE_SOURCE_DIR}/boot/link.ld -Wl,--no-pie -Wl,--image-base,0x100000")
 set(CMAKE_SHARED_LINKER_FLAGS "")
 set(CMAKE_MODULE_LINKER_FLAGS "")
 set(CMAKE_STATIC_LINKER_FLAGS "")
@@ -39,6 +39,7 @@ set(CMAKE_ARCHIVE_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/lib)
 # Source files
 set(KERNEL_SOURCES
     kernel/kernel.c
+    kernel/kernel_init.c
     kernel/vga.c
     kernel/keyboard.c
     kernel/disk.c

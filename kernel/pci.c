@@ -1,6 +1,7 @@
 #include "pci.h"
 #include "vga.h"
 #include <string.h>
+#include <stdio.h>
 
 /* ---- PCI Device List ---- */
 #define MAX_PCI_DEVICES 32

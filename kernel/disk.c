@@ -2,6 +2,7 @@
 #include "vga.h"
 #include "string.h"
 #include "stdlib.h"
+#include <stdio.h>
 
 /* ---- Registre global des disques ---- */
 disk_t* g_disks[MAX_DISKS] = {0};

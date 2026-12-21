@@ -3,6 +3,7 @@
 #include "vga.h"
 #include "string.h"
 #include "stdlib.h"
+#include <stdio.h>
 
 /* ---- I/O ports ---- */
 static inline u8 inb(u16 port) {

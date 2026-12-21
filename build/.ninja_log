@@ -1,0 +1,11 @@
+# ninja log v7
+107	204	8195651132816403	CMakeFiles/stage1_bin	aaaf4f9b8b0d698d
+107	204	8195651132816403	E:/aetherion_os/build/CMakeFiles/stage1_bin	aaaf4f9b8b0d698d
+16	278	8195651131781583	CMakeFiles/kernel.dir/kernel/kernel_init.c.obj	ee34c423759ca6f
+37	299	8195651132118805	CMakeFiles/kernel.dir/kernel/keyboard.c.obj	af8ff26b56d9db11
+55	352	8195651132259167	CMakeFiles/kernel.dir/kernel/disk.c.obj	63699b5718963700
+4	357	8195651131781583	CMakeFiles/kernel.dir/kernel/kernel.c.obj	ff29c83ea031f615
+27	360	8195651132008293	CMakeFiles/kernel.dir/kernel/vga.c.obj	b34531b42a643cf0
+67	381	8195651132417211	CMakeFiles/kernel.dir/kernel/ata.c.obj	c357d58be78006fb
+88	396	8195651132635526	CMakeFiles/kernel.dir/kernel/pci.c.obj	3d59a638ac015779
+78	408	8195651132468071	CMakeFiles/kernel.dir/kernel/ahci.c.obj	4c800c3386ecedb7
